@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>星辰为证，研途璀璨 - 考研祝福</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: #0a0a1a;
+            color: white;
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+        
+        #container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        /* 星空画布 */
+        #starCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        /* 内容区域 */
+        #content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* 标题区域 */
+        .title-section {
+            text-align: center;
+            padding-top: 30px;
+        }
+        
+        .main-title {
+            font-size: 2.2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #4facfe, #00f2fe, #ff7e5f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(79, 172, 254, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            color: rgba(160, 160, 255, 0.9);
+            font-weight: 300;
+            margin-bottom: 20px;
+        }
+        
+        /* 输入区域 */
+        .input-section {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        #nameInput {
+            width: 100%;
+            max-width: 400px;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            background: rgba(10, 20, 40, 0.8);
+            border: 2px solid rgba(79, 172, 254, 0.7);
+            border-radius: 25px;
+            color: white;
+            text-align: center;
+            margin: 0 auto;
+        }
+        
+        #nameInput:focus {
+            outline: none;
+            border-color: #00f2fe;
+            box-shadow: 0 0 25px rgba(0, 242, 254, 0.5);
+        }
+        
+        #nameInput::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+        }
+        
+        /* 按钮 */
+        #startBtn {
+            display: block;
+            margin: 20px auto;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #4facfe, #00f2fe, #4facfe);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            max-width: 300px;
+            width: 100%;
+        }
+        
+        #startBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.4);
+        }
+        
+        /* 祝福文本区域 */
+        #blessingContainer {
+            background: rgba(15, 15, 35, 0.7);
+            border-radius: 15px;
+            border: 1px solid rgba(79, 172, 254, 0.2);
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 200px;
+            overflow-y: auto;
+            display: none;
+            max-height: 70vh;
+        }
+        
+        .blessing-line {
+            font-size: 1.2rem;
+            text-align: center;
+            margin: 10px 0;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+        
+        .blessing-line.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 最终祝福 */
+        #finalBlessing {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(255, 126, 95, 0.2), rgba(79, 172, 254, 0.2));
+            border-radius: 15px;
+            border: 2px solid rgba(79, 172, 254, 0.4);
+            margin: 20px 0;
+            display: none;
+        }
+        
+        /* 分享按钮 */
+        #shareBtn {
+            display: none;
+            margin: 20px auto;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #ff7e5f, #feb47b, #ff7e5f);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            max-width: 250px;
+            width: 100%;
+        }
+        
+        /* 倒计时 */
+        #countdown {
+            text-align: right;
+            font-size: 0.9rem;
+            color: #4facfe;
+            background: rgba(10, 20, 40, 0.7);
+            padding: 8px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(79, 172, 254, 0.3);
+            align-self: flex-end;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 480px) {
+            .main-title {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 0.9rem;
+            }
+            
+            #nameInput {
+                font-size: 1rem;
+                padding: 12px 15px;
+            }
+            
+            #startBtn {
+                font-size: 1.1rem;
+                padding: 12px 30px;
+            }
+            
+            .blessing-line {
+                font-size: 1.1rem;
+            }
+            
+            #finalBlessing {
+                font-size: 1.3rem;
+                padding: 15px;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .title-section {
+                padding-top: 15px;
+            }
+            
+            #blessingContainer {
+                max-height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <!-- 星空画布 -->
+        <canvas id="starCanvas"></canvas>
+        
+        <!-- 内容区域 -->
+        <div id="content">
+            <!-- 标题区域 -->
+            <div class="title-section">
+                <h1 class="main-title">星辰为证，研途璀璨</h1>
+                <p class="subtitle">每一个挑灯夜读的日子，都是通往梦想的阶梯</p>
+            </div>
+            
+            <!-- 输入区域 -->
+            <div class="input-section">
+                <input type="text" id="nameInput" placeholder="✨ 在这里输入你的名字 ✨" autocomplete="off">
+            </div>
+            
+            <!-- 开始按钮 -->
+            <button id="startBtn">🌟 点亮我的考研之路 🌟</button>
+            
+            <!-- 祝福文本区域 -->
+            <div id="blessingContainer">
+                <!-- 祝福文本将通过JS动态添加 -->
+            </div>
+            
+            <!-- 最终祝福 -->
+            <div id="finalBlessing"></div>
+            
+            <!-- 分享按钮 -->
+            <button id="shareBtn">✨ 分享星辰祝福 ✨</button>
+            
+            <!-- 倒计时 -->
+            <div id="countdown">距离考研还有 X 天</div>
+        </div>
+    </div>
+
+    <script>
+        // 祝福文本
+        const blessingLines = [
+            "{name}",
+            "夜色深深，灯火为伴的时光里，",
+            "每一道繁复的公式都通往真理，",
+            "每一个重复的词汇都连接世界，",
+            "所有伏案的背影终将化为展翅的荣光。",
+            "笔锋流转，心之所向，素履以往！",
+            "愿你落笔的瞬间，",
+            "如剑客出鞘，锋芒毕现，气贯长虹！"
+        ];
+        
+        const finalText = "✨ 星光不负赶路人 ✨<br>✨ 岁月不负有心人 ✨<br>✨ 2026，一研为定，金榜题名！ ✨";
+        
+        // 初始化变量
+        let particles = [];
+        let animationId = null;
+        let canvas, ctx;
+        let isAnimating = false;
+        let fireworkInterval = null;
+        
+        // DOM元素
+        const nameInput = document.getElementById('nameInput');
+        const startBtn = document.getElementById('startBtn');
+        const blessingContainer = document.getElementById('blessingContainer');
+        const finalBlessing = document.getElementById('finalBlessing');
+        const shareBtn = document.getElementById('shareBtn');
+        const countdown = document.getElementById('countdown');
+        
+        // 初始化画布
+        function initCanvas() {
+            canvas = document.getElementById('starCanvas');
+            ctx = canvas.getContext('2d');
+            
+            // 设置画布尺寸
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+            
+            // 创建星星
+            createStars();
+            
+            // 开始动画
+            animate();
+        }
+        
+        // 创建星星背景
+        function createStars() {
+            particles = [];
+            const starCount = Math.min(100, Math.floor((canvas.width * canvas.height) / 5000));
+            
+            for (let i = 0; i < starCount; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 0.5,
+                    speed: Math.random() * 0.5 + 0.2,
+                    opacity: Math.random() * 0.5 + 0.5,
+                    color: '#ffffff'
+                });
+            }
+        }
+        
+        // 动画循环
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制星星
+            particles.forEach(particle => {
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                ctx.fillStyle = particle.color;
+                ctx.globalAlpha = particle.opacity;
+                ctx.fill();
+                
+                // 星星闪烁效果
+                particle.opacity += particle.speed * 0.02;
+                if (particle.opacity > 1 || particle.opacity < 0.3) {
+                    particle.speed *= -1;
+                }
+            });
+            
+            animationId = requestAnimationFrame(animate);
+        }
+        
+        // 创建烟花效果
+        function createFirework() {
+            const fireworks = [];
+            const fireworkCount = 10;
+            
+            for (let i = 0; i < fireworkCount; i++) {
+                fireworks.push({
+                    x: canvas.width * 0.5 + (Math.random() - 0.5) * 100,
+                    y: canvas.height * 0.3 + Math.random() * 100,
+                    size: Math.random() * 4 + 2,
+                    speedX: (Math.random() - 0.5) * 4,
+                    speedY: (Math.random() - 0.5) * 4 - 2,
+                    color: `hsl(${Math.random() * 60 + 300}, 100%, 70%)`,
+                    life: 1,
+                    fade: Math.random() * 0.02 + 0.01
+                });
+            }
+            
+            // 烟花动画
+            function animateFirework() {
+                ctx.save();
+                fireworks.forEach(firework => {
+                    firework.x += firework.speedX;
+                    firework.y += firework.speedY;
+                    firework.life -= firework.fade;
+                    
+                    if (firework.life > 0) {
+                        ctx.beginPath();
+                        ctx.arc(firework.x, firework.y, firework.size, 0, Math.PI * 2);
+                        ctx.fillStyle = firework.color;
+                        ctx.globalAlpha = firework.life;
+                        ctx.fill();
+                    }
+                });
+                ctx.restore();
+            }
+            
+            // 持续几帧
+            let frames = 60;
+            const fireworkInterval = setInterval(() => {
+                animateFirework();
+                frames--;
+                if (frames <= 0) {
+                    clearInterval(fireworkInterval);
+                }
+            }, 50);
+        }
+        
+        // 显示祝福文本
+        function showBlessing() {
+            const name = nameInput.value.trim() || '考研人';
+            
+            // 隐藏输入元素
+            nameInput.style.display = 'none';
+            startBtn.style.display = 'none';
+            
+            // 显示祝福容器
+            blessingContainer.style.display = 'block';
+            
+            // 清空现有内容
+            blessingContainer.innerHTML = '';
+            
+            // 显示烟花效果
+            if (fireworkInterval) clearInterval(fireworkInterval);
+            fireworkInterval = setInterval(createFirework, 800);
+            
+            // 逐行显示祝福文本
+            let lineIndex = 0;
+            const blessingInterval = setInterval(() => {
+                if (lineIndex < blessingLines.length) {
+                    const lineDiv = document.createElement('div');
+                    lineDiv.className = 'blessing-line';
+                    
+                    let text = blessingLines[lineIndex];
+                    if (lineIndex === 0) {
+                        text = text.replace('{name}', name);
+                    }
+                    
+                    lineDiv.innerHTML = text;
+                    
+                    // 设置不同颜色
+                    if (lineIndex === 0) {
+                        lineDiv.style.color = '#FFD700'; // 金色
+                        lineDiv.style.fontWeight = 'bold';
+                    } else if ([4, 5, 7].includes(lineIndex)) {
+                        if (lineIndex === 7) {
+                            lineDiv.style.color = '#00f2fe'; // 青色
+                        } else {
+                            lineDiv.style.color = '#ff7e5f'; // 橙红色
+                        }
+                        lineDiv.style.fontWeight = 'bold';
+                    }
+                    
+                    blessingContainer.appendChild(lineDiv);
+                    
+                    // 触发动画
+                    setTimeout(() => {
+                        lineDiv.classList.add('visible');
+                    }, 10);
+                    
+                    lineIndex++;
+                } else {
+                    clearInterval(blessingInterval);
+                    clearInterval(fireworkInterval);
+                    
+                    // 所有句子显示完毕，显示最终祝福
+                    setTimeout(() => {
+                        blessingContainer.style.display = 'none';
+                        showFinalBlessing();
+                    }, 3000);
+                }
+            }, 1500);
+        }
+        
+        // 显示最终祝福
+        function showFinalBlessing() {
+            finalBlessing.innerHTML = finalText;
+            finalBlessing.style.display = 'block';
+            
+            // 添加渐显动画
+            finalBlessing.style.opacity = 0;
+            setTimeout(() => {
+                finalBlessing.style.transition = 'opacity 2s ease';
+                finalBlessing.style.opacity = 1;
+            }, 100);
+            
+            // 显示分享按钮
+            setTimeout(() => {
+                shareBtn.style.display = 'block';
+                shareBtn.style.opacity = 0;
+                setTimeout(() => {
+                    shareBtn.style.transition = 'opacity 1s ease';
+                    shareBtn.style.opacity = 1;
+                }, 100);
+            }, 2000);
+            
+            // 最后的大烟花效果
+            for (let i = 0; i < 3; i++) {
+                setTimeout(createFirework, i * 300);
+            }
+        }
+        
+        // 分享功能
+        function shareBlessing() {
+            const name = nameInput.value.trim() || '考研人';
+            const shareText = `✨ ${name} 收到了来自星辰的考研祝福 ✨
+
+夜色深深，灯火为伴的时光里，
+每一道繁复的公式都通往真理，
+每一个重复的词汇都连接世界，
+所有伏案的背影终将化为展翅的荣光。
+
+笔锋流转，心之所向，素履以往！
+愿你落笔的瞬间，
+如剑客出鞘，锋芒毕现，气贯长虹！
+
+✨ 星光不负赶路人 ✨
+✨ 岁月不负有心人 ✨
+✨ 2026，一研为定，金榜题名！ ✨
+
+发送自：星辰为证，研途璀璨 - 考研祝福`;
+
+            // 复制到剪贴板
+            navigator.clipboard.writeText(shareText).then(() => {
+                alert('✨ 分享成功 ✨\n祝福语已复制到剪贴板！\n快去分享给朋友吧！');
+            }).catch(err => {
+                // 备用方法：使用textarea复制
+                const textArea = document.createElement('textarea');
+                textArea.value = shareText;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('✨ 分享成功 ✨\n祝福语已复制到剪贴板！');
+            });
+        }
+        
+    
+        // 可以添加更精确的倒计时
+function updateCountdown() {
+    const now = new Date();
+    let examDate = new Date(now.getFullYear(), 11, 20);
+    
+    if (now > examDate) {
+        examDate.setFullYear(examDate.getFullYear() + 1);
+    }
+    
+    const diffMs = examDate - now;
+    const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    
+    countdown.textContent = `距离考研还有 ${days} 天 ${hours} 小时`;
+}
+        
+        // 事件监听
+        startBtn.addEventListener('click', showBlessing);
+        shareBtn.addEventListener('click', shareBlessing);
+        
+        // 触摸屏优化
+        nameInput.addEventListener('touchstart', (e) => {
+            e.stopPropagation();
+        });
+        
+        startBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            showBlessing();
+        });
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initCanvas();
+            updateCountdown();
+            
+            // 每24小时更新一次倒计时
+            setInterval(updateCountdown, 24 * 60 * 60 * 1000);
+        });
+        
+        // 防止页面滚动
+        document.addEventListener('touchmove', (e) => {
+            if (e.target === nameInput) return;
+            e.preventDefault();
+        }, { passive: false });
+    </script>
+</body>
+</html>
